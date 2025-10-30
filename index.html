@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊 Ocean Wave Simulator - 3D Interactive</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <canvas id="waveCanvas"></canvas>
+    
+    <!-- UI Controls Panel -->
+    <div class="ui-panel">
+        <div class="panel-header">
+            <h1>🌊 Ocean Wave Simulator</h1>
+            <button id="togglePanel" class="toggle-btn">◀</button>
+        </div>
+
+        <!-- Presets -->
+        <div class="section">
+            <h3>🎯 Presets</h3>
+            <div class="preset-buttons">
+                <button class="preset-btn" data-preset="calm">Calmo</button>
+                <button class="preset-btn" data-preset="moderate">Moderado</button>
+                <button class="preset-btn" data-preset="stormy">Tempestade</button>
+                <button class="preset-btn" data-preset="tsunami">Tsunami</button>
+            </div>
+        </div>
+
+        <!-- Wave Controls -->
+        <div class="section">
+            <h3>🌊 Controles de Ondas</h3>
+            
+            <div class="control-group">
+                <label>
+                    <span>Amplitude</span>
+                    <input type="range" id="amplitude" min="0.1" max="5" step="0.1" value="1.5">
+                    <span id="amplitudeValue">1.5</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Frequência</span>
+                    <input type="range" id="frequency" min="0.01" max="0.5" step="0.01" value="0.1">
+                    <span id="frequencyValue">0.1</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Velocidade</span>
+                    <input type="range" id="speed" min="0" max="5" step="0.1" value="1">
+                    <span id="speedValue">1</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Número de Ondas</span>
+                    <input type="range" id="waveCount" min="1" max="20" step="1" value="5">
+                    <span id="waveCountValue">5</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Visual Controls -->
+        <div class="section">
+            <h3>🎨 Visuais</h3>
+
+            <div class="control-group">
+                <label>
+                    <span>Opacidade da Água</span>
+                    <input type="range" id="waterOpacity" min="0.1" max="1" step="0.1" value="0.8">
+                    <span id="waterOpacityValue">0.8</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Cor da Água</span>
+                    <input type="color" id="waterColor" value="#1a5f7a">
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Cor do Espuma</span>
+                    <input type="color" id="foamColor" value="#ffffff">
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Cor de Fundo</span>
+                    <input type="color" id="bgColor" value="#87ceeb">
+                </label>
+            </div>
+
+            <div class="control-group checkbox">
+                <label>
+                    <input type="checkbox" id="showGrid" checked>
+                    <span>Mostrar Grade</span>
+                </label>
+            </div>
+
+            <div class="control-group checkbox">
+                <label>
+                    <input type="checkbox" id="showParticles" checked>
+                    <span>Mostrar Partículas</span>
+                </label>
+            </div>
+
+            <div class="control-group checkbox">
+                <label>
+                    <input type="checkbox" id="enableLighting" checked>
+                    <span>Iluminação Realista</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Camera Controls -->
+        <div class="section">
+            <h3>📷 Câmera</h3>
+
+            <div class="control-group">
+                <label>
+                    <span>Rotação X</span>
+                    <input type="range" id="rotationX" min="-90" max="90" step="1" value="-30">
+                    <span id="rotationXValue">-30°</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Rotação Y</span>
+                    <input type="range" id="rotationY" min="0" max="360" step="1" value="0">
+                    <span id="rotationYValue">0°</span>
+                </label>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <span>Zoom</span>
+                    <input type="range" id="zoom" min="0.5" max="5" step="0.1" value="2">
+                    <span id="zoomValue">2</span>
+                </label>
+            </div>
+
+            <button id="autoRotateBtn" class="section-btn">🔄 Auto Rotação</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="section">
+            <h3>⚙️ Ações</h3>
+            <button id="saveBtn" class="section-btn">💾 Salvar Config</button>
+            <button id="loadBtn" class="section-btn">📂 Carregar Config</button>
+            <button id="resetBtn" class="section-btn">🔄 Resetar</button>
+            <button id="downloadBtn" class="section-btn">📥 Baixar Imagem</button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="section stats-section">
+            <h3>📊 Estatísticas</h3>
+            <div class="stat">
+                <span>FPS:</span>
+                <span id="fpsCounter">60</span>
+            </div>
+            <div class="stat">
+                <span>Vértices:</span>
+                <span id="vertexCounter">0</span>
+            </div>
+            <div class="stat">
+                <span>Tempo:</span>
+                <span id="timeCounter">0s</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+        <div class="info-header">ℹ️ Informações</div>
+        <div class="info-content">
+            <h3>🌊 Ocean Wave Simulator</h3>
+            <p>Simulador 3D interativo de ondas oceânicas com renderização em tempo real usando Canvas HTML5.</p>
+            
+            <h4>🎮 Controles:</h4>
+            <ul>
+                <li><strong>Mouse:</strong> Arraste para rotacionar</li>
+                <li><strong>Scroll:</strong> Zoom in/out</li>
+                <li><strong>Espaço:</strong> Pausar/Retomar</li>
+                <li><strong>R:</strong> Resetar câmera</li>
+            </ul>
+
+            <h4>✨ Características:</h4>
+            <ul>
+                <li>Simulação em tempo real de ondas 3D</li>
+                <li>4 presets predefinidos</li>
+                <li>Customização completa de cores</li>
+                <li>Iluminação realista</li>
+                <li>Sistema de partículas</li>
+                <li>Salvar/carregar configurações</li>
+            </ul>
+
+            <h4>🔬 Algoritmo:</h4>
+            <p>Usa equação de Gerstner Wave para simular ondas realistas com interferência multipla.</p>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip hidden"></div>
+
+    <script src="waves.js"></script>
+    <script src="renderer.js"></script>
+    <script src="ui.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
